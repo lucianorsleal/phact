@@ -1,4 +1,4 @@
-"""The network (as in SolNet): stacked LSTM + a linear layer for the 24 hours."""
+"""The network LSTM + a linear layer for the 24 hours."""
 from torch import nn
 
 LAYER1_PARAMS = ("weight_ih_l0", "weight_hh_l0", "bias_ih_l0", "bias_hh_l0")

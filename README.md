@@ -219,7 +219,5 @@ The archived version of this code is on Zenodo: `<Zenodo DOI, pending>`.
 
 ## License
 
-The code is under the MIT license; see [LICENSE](LICENSE). The network, the training loop and the transfer protocol
-are adapted from the SolNet reproducibility package, also under the MIT license; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The data in `data/` are not covered by this license (see
+The code is under the MIT license; see [LICENSE](LICENSE). The data in `data/` are not covered by this license (see
 [Data sources and terms of use](#data-sources-and-terms-of-use)).

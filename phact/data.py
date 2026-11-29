@@ -4,9 +4,6 @@ Conventions of the data collection: complete hourly series; the time stamp marks
 [t, t+1h) in local standard time (LST, no daylight saving time); y = power in p.u. of the nominal power;
 `daytime` = zenith at the middle of the hour < 85°; `keep_day` = day approved by the quality control.
 
-As in the SolNet protocol: a day rejected by the QC becomes missing; a night hour (zenith >= 90°) without data
-becomes 0.
-
 GFS: `gfs_day_ahead.parquet` already holds, for each hour of day D, the forecast of the cycle available at the
 issue time, 12:00 LST of D-1 (cycle + 5 h <= issue time). k_nwp = GFS GHI / clear-sky GHI, capped at 1.5.
 """
@@ -74,7 +71,7 @@ def load_site(data_dir, name: str = "GEO") -> Site:
 
 
 def complete_days(y: pd.Series) -> pd.Series:
-    """True on the days (LST) with all 24 hours present and finite (the valid-day criterion of SolNet)."""
+    """True on the days (LST) with all 24 hours present and finite"""
     ok = np.isfinite(y.values)
     s = pd.Series(ok, index=y.index)
     return s.groupby(y.index.normalize()).agg(lambda v: bool(v.all()) and len(v) == 24)
