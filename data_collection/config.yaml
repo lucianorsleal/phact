@@ -1,0 +1,101 @@
+# =============================================================================
+# Data collection for the PHACT experiments
+# Central configuration: sites, periods, sources and processing parameters.
+# Relative paths are relative to the folder of collect.py.
+# =============================================================================
+
+data_dir: ../data             # raw/, processed/ and logs/ go here; the model reads processed/<SITE>/
+
+sites:
+  GEO:
+    name: "Social Circle, GA, US (Simon Solar Farm, PVDAQ 9069)"
+    source: pvdaq
+    system_id: 9069
+    lat: 33.6762
+    lon: -83.676
+    altitude_m: 330.1
+    tz_lst: Etc/GMT+5           # fixed EST (UTC-5)
+    tz_data: America/New_York   # measured_on in local civil time (EST/EDT)
+    interval_label: start       # time_interval 'L' in the PVDAQ metadata
+    start: 2016-03-01
+    end: 2023-11-30             # the data end on 29 Nov 2023
+    koppen: Cfa
+    pnom_kw: 33000.0            # 40 inverters of 825 kW (38.7 MW DC)
+    power: inverters            # sum of the inverters with data (9069_electrical_ac.csv, 1.8 GB): from Jun 2022 on,
+                                # some of them stay stopped and the meter delivers only 65-75% of the nominal power.
+                                # Use 'meter' for the series of the export meter.
+    min_fleet_availability: 0.5
+    ref_tilt: 20                # module plane (PVDAQ metadata); also the plane of the PHACT clear-sky profile
+    ref_azimuth: 180
+
+  PIR:
+    name: "Pirapora, MG, BR (Conj. Pirapora 2, ONS)"
+    source: ons
+    lat: -17.413                # centre of the complex; the collection replaces it with the collector substation
+    lon: -44.902                # reported by the ONS (raw/PIR/coordinates.json)
+    altitude_m: null            # null = pvlib lookup
+    tz_lst: Etc/GMT+3           # BRT (UTC-3)
+    tz_data: America/Sao_Paulo  # Brasília time, with daylight saving time from 4 Nov 2018 to 16 Feb 2019
+    interval_label: start       # din_instante = start of the hour
+    start: 2018-06-01           # the 11 plants operate since 18 May 2018 (Pirapora 2, 3 and 4 started in May 2018;
+                                # the other 8 in Sep-Dec 2017). Before that the series has only part of the capacity
+    end: 2022-12-31             # from 2023 on there are weekend cuts (energy reasons)
+    koppen: Aw                  # tropical savanna, summer rain
+    id_ons: CJU_MGCPIR
+    ons_name: "Conj. Pirapora 2"
+    ons_plant_cegs:             # the 11 plants of the complex in the ONS registry (the name of the complex does not
+      - UFV.RS.MG.033185-6      # appear in their names): Pirapora 2-7, 9 and 10 (31 MW each) and Vazante 1-3
+      - UFV.RS.MG.033186-4      # (27 MW each)
+      - UFV.RS.MG.033187-2
+      - UFV.RS.MG.033188-0
+      - UFV.RS.MG.033189-9
+      - UFV.RS.MG.033190-2
+      - UFV.RS.MG.033192-9
+      - UFV.RS.MG.033193-7
+      - UFV.RS.MG.032339-0
+      - UFV.RS.MG.032340-3
+      - UFV.RS.MG.032341-1
+    pnom_kw: 329000.0           # sum of the effective power of the 11 plants in the ONS registry (8 x 31 + 3 x 27 MW)
+    ons_constraint: false       # the per-plant constrained-off detail starts only in Apr 2024
+    qc:                         # QC settings (section qc below) for this site only
+      plateau:
+        remove_clipping: false  # single-axis trackers: the clear day has a flat top of 5-7 h (in winter at ~0.75,
+                                # well below the inverter limit). With the rule on, 5.8% of the days of 2019-2022
+                                # would leave, almost all of them the clearest. Curtailment is still removed
+
+# -----------------------------------------------------------------------------
+# Daily quality control
+# -----------------------------------------------------------------------------
+qc:
+  max_zenith_deg: 85.0            # daytime hour if the zenith at the middle of the hour is < 85°
+  min_hour_availability: 0.8      # minimum fraction of valid sub-hourly samples in the hour (meter series)
+  max_missing_daytime_frac: 0.10  # removes days with > 10% of the daytime hours missing
+  zero_output:                    # inverter failure / snow
+    y_max: 0.01
+    ghi_cs_min: 300.0
+    consecutive_hours: 2
+  plateau:                        # flattened profiles (curtailment or clipping)
+    consecutive_hours: 4
+    delta_max: 0.005
+    y_min: 0.20
+    clipping_threshold: 0.95      # a plateau with y >= 0.95 is treated as clipping
+    clipping_ceiling_frac: 0.90   # ...and so is a plateau >= 90% of the ceiling of the surrounding 31 days (p90 of
+                                  # the daily maximum): limit of the inverter or of the available capacity.
+                                  # Below that it is curtailment. Both labels are removed alike.
+    remove_curtailment: true
+    remove_clipping: true         # at plants with a high DC/AC ratio this removes many clear days
+
+# -----------------------------------------------------------------------------
+# GFS 0.25° (NSF NCAR GDEX d084001 / ds084.1), extracted through the THREDDS NetCDF Subset Service
+# -----------------------------------------------------------------------------
+gfs:
+  ncss_server: https://tds.gdex.ucar.edu/thredds/ncss/grid/files/d084001
+  archive_start: 2015-01-15       # first day available in the 0.25° archive
+  cycles: [0, 6, 12, 18]          # the day-ahead input uses one cycle per day (12 UTC at GEO, 06 UTC at PIR); the
+                                  # others are the fallback when that cycle is missing
+  forecast_hours: [3, 48, 3]      # f003..f048 every 3 h
+  latency_h: 5
+  workers: 32                     # simultaneous requests to THREDDS; go back to 8 if many 429/503 answers appear
+  timeout_s: 120
+  retries: 6
+  ghi_interpolation: k_linear     # k_linear (default) or k_constant (conserves energy)

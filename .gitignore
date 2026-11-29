@@ -1,0 +1,27 @@
+# Data: the processed series and the PVGIS responses are versioned (see data/README.md); the raw files (~2 GB)
+# and the logs are not, since data_collection/ downloads and writes them again
+/data/*
+!/data/README.md
+!/data/processed/
+!/data/pvgis_cache/
+
+# Outputs of run_experiments.py
+/results/
+
+# Credentials
+*token*.txt
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

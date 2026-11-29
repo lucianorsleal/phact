@@ -1,0 +1,52 @@
+{
+  "site": "PIR",
+  "name": "Pirapora, MG, BR (Conj. Pirapora 2, ONS)",
+  "source": "ons",
+  "lat": -17.4056,
+  "lon": -44.9225,
+  "koppen": "Aw",
+  "tz_lst": "Etc/GMT+3",
+  "period": "2018-06-01 to 2022-12-31",
+  "pnom_kw": 329000.0,
+  "pnom_unit": "kW_ac (installed capacity reported by the ONS)",
+  "n_units": null,
+  "first_valid_hour_utc": "2018-06-01 10:00:00+00:00",
+  "last_valid_hour_utc": "2022-12-31 20:00:00+00:00",
+  "daytime_hours": 18689,
+  "pct_daytime_hours_with_data": 99.95,
+  "y_p999_daytime": 0.9845,
+  "median_lag_h": -0.09,
+  "months_lag_above_0p5h": 0,
+  "monthly_ceiling_p99_min_max": [
+    0.756,
+    0.999
+  ],
+  "ref_orientation": "17° / azimuth 0°",
+  "months_ceiling_below_80pct": [],
+  "qc_days": 1675,
+  "qc_days_removed": 2,
+  "qc_pct_removed": 0.12,
+  "qc_pct_missing": 0.06,
+  "qc_pct_zero_output": 0.06,
+  "qc_pct_curtailment": 0.0,
+  "qc_pct_clipping": 5.73,
+  "qc_pct_days_ons_constraint": 0.0,
+  "qc_remove_clipping": false,
+  "qc_remove_curtailment": true,
+  "qc_site_overrides": {
+    "plateau": {
+      "remove_clipping": false
+    }
+  },
+  "sum_effective_power_mw": 329.0,
+  "n_plants_ons_registry": 11,
+  "id_ons": "CJU_MGCPIR",
+  "ons_name": "Conj. Pirapora 2",
+  "gfs_days": 1678,
+  "gfs_files": 122160,
+  "gfs_ok": 122070,
+  "gfs_missing_in_archive": 90,
+  "gfs_failures": 0,
+  "gfs_cycles": 6709,
+  "gfs_pct_ghi_missing": 0.0
+}
