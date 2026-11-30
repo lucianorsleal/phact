@@ -91,7 +91,6 @@ PHACT/
 ├── run_experiments.py          # step 2: the 42 runs
 ├── requirements.txt
 ├── LICENSE
-└── THIRD_PARTY_NOTICES.md
 ```
 
 Step 1 also writes `data/raw/` (the downloaded files, about 2 GB) and `data/logs/`, and step 2 writes `results/`.
